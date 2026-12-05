@@ -1,0 +1,181 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0
+                             https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <!--
+        Published to Maven Central as com.flowabbit:flowabbit-java. The Java
+        package root is com.flowabbit. Release builds use the `release`
+        profile below (sources + javadoc jars, GPG signing, Central upload);
+        a normal `mvn verify` needs none of it.
+    -->
+    <groupId>com.flowabbit</groupId>
+    <artifactId>flowabbit-java</artifactId>
+    <version>1.0.0</version>
+    <packaging>jar</packaging>
+
+    <name>Flowabbit Java SDK</name>
+    <description>Flowabbit logistics open API Java SDK.</description>
+    <url>https://github.com/flowabbit/flowabbit-java</url>
+
+    <organization>
+        <name>FLOWABBIT PTE. LTD.</name>
+        <url>https://flowabbit.com/</url>
+    </organization>
+
+    <licenses>
+        <license>
+            <name>Apache License, Version 2.0</name>
+            <url>https://www.apache.org/licenses/LICENSE-2.0.txt</url>
+            <distribution>repo</distribution>
+        </license>
+    </licenses>
+
+    <developers>
+        <developer>
+            <id>flowabbit-sdk-team</id>
+            <name>Flowabbit SDK Team</name>
+            <organization>FLOWABBIT PTE. LTD.</organization>
+            <organizationUrl>https://flowabbit.com/</organizationUrl>
+        </developer>
+    </developers>
+
+    <scm>
+        <connection>scm:git:https://github.com/flowabbit/flowabbit-java.git</connection>
+        <developerConnection>scm:git:git@github.com:flowabbit/flowabbit-java.git</developerConnection>
+        <url>https://github.com/flowabbit/flowabbit-java</url>
+        <tag>v1.0.0</tag>
+    </scm>
+
+    <issueManagement>
+        <system>GitHub Issues</system>
+        <url>https://github.com/flowabbit/flowabbit-java/issues</url>
+    </issueManagement>
+
+    <properties>
+        <!--
+            Java 11 floor. ``release`` (vs source/target) enforces that we only
+            call APIs available on Java 11 — rejects Java 17+ stdlib APIs at
+            compile time. The build JDK may be newer; the bytecode is 11.
+        -->
+        <maven.compiler.release>11</maven.compiler.release>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+
+        <!-- Jackson is the only runtime dependency (JSON parsing). -->
+        <jackson.version>2.21.1</jackson.version>
+        <junit.version>5.11.4</junit.version>
+
+        <!--
+            Maven Central publishing (release profile). autoPublish=true +
+            waitUntil=published: the deploy step finishes only once the
+            release is live on Central. For a dry run, pass
+            -Dcentral.autoPublish=false -Dcentral.waitUntil=validated and
+            publish or drop the deployment in the Central Portal by hand.
+        -->
+        <central.autoPublish>true</central.autoPublish>
+        <central.waitUntil>published</central.waitUntil>
+    </properties>
+
+    <dependencies>
+        <dependency>
+            <groupId>com.fasterxml.jackson.core</groupId>
+            <artifactId>jackson-databind</artifactId>
+            <version>${jackson.version}</version>
+        </dependency>
+
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <version>${junit.version}</version>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <version>3.13.0</version>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <version>3.5.2</version>
+            </plugin>
+        </plugins>
+    </build>
+
+    <profiles>
+        <profile>
+            <id>release</id>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-source-plugin</artifactId>
+                        <version>3.4.0</version>
+                        <executions>
+                            <execution>
+                                <id>attach-sources</id>
+                                <goals>
+                                    <goal>jar-no-fork</goal>
+                                </goals>
+                            </execution>
+                        </executions>
+                    </plugin>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-javadoc-plugin</artifactId>
+                        <version>3.12.0</version>
+                        <executions>
+                            <execution>
+                                <id>attach-javadocs</id>
+                                <goals>
+                                    <goal>jar</goal>
+                                </goals>
+                            </execution>
+                        </executions>
+                    </plugin>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-gpg-plugin</artifactId>
+                        <version>3.2.8</version>
+                        <executions>
+                            <execution>
+                                <id>sign-artifacts</id>
+                                <phase>verify</phase>
+                                <goals>
+                                    <goal>sign</goal>
+                                </goals>
+                                <configuration>
+                                    <!--
+                                        Non-interactive signing: the passphrase is read
+                                        from the MAVEN_GPG_PASSPHRASE environment variable.
+                                    -->
+                                    <gpgArguments>
+                                        <arg>--pinentry-mode</arg>
+                                        <arg>loopback</arg>
+                                    </gpgArguments>
+                                </configuration>
+                            </execution>
+                        </executions>
+                    </plugin>
+                    <plugin>
+                        <groupId>org.sonatype.central</groupId>
+                        <artifactId>central-publishing-maven-plugin</artifactId>
+                        <version>0.12.0</version>
+                        <extensions>true</extensions>
+                        <configuration>
+                            <publishingServerId>central</publishingServerId>
+                            <autoPublish>${central.autoPublish}</autoPublish>
+                            <waitUntil>${central.waitUntil}</waitUntil>
+                        </configuration>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+    </profiles>
+</project>
