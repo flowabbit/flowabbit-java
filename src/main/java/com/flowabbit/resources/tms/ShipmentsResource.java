@@ -6,7 +6,7 @@ import com.flowabbit.FlowabbitClient;
 import java.util.List;
 import java.util.Map;
 
-/** TMS shipments resource: create, modify, query, get and cancel (labels: {@code client.doc().documents()}). */
+/** TMS shipments resource: create, modify, query, get, cancel and split (labels: {@code client.doc().documents()}). */
 public final class ShipmentsResource {
 
     private final FlowabbitClient client;
@@ -76,6 +76,30 @@ public final class ShipmentsResource {
     public ApiResponse cancel(String shipmentId) {
         return client.internalRequest("POST",
                 "/tms/shipments/" + Paths.segment("shipmentId", shipmentId) + "/cancel", null, true);
+    }
+
+    /**
+     * {@code POST /tms/shipments/{id}/split}: split a shipment by package into
+     * new shipments before it is handed over to the carrier.
+     * {@code body.groups} lists the package numbers (from 1) of each new
+     * shipment, in order; the optional {@code body.reference_nos} gives each
+     * new shipment its {@code reference_no} (default
+     * {@code <original reference_no>-<group number>}) and the optional
+     * {@code body.item_packages} assigns a package to declared items that have
+     * none. Each new shipment is quoted and charged; an original shipment that
+     * is still active goes into cancellation and is refunded when the
+     * cancellation completes. The response lists the new shipment IDs in
+     * group order.
+     *
+     * <p>Never retried automatically: a lost response may hide a split that
+     * succeeded, and repeating it returns {@code SHIPMENT_SPLIT_ALREADY}; read
+     * the shipment with {@link #get(String)} before trying again.
+     *
+     * @param body request body, encoded as JSON by the wrapper
+     */
+    public ApiResponse split(String shipmentId, Map<String, Object> body) {
+        return client.internalRequest("POST",
+                "/tms/shipments/" + Paths.segment("shipmentId", shipmentId) + "/split", body, false);
     }
 
     /**

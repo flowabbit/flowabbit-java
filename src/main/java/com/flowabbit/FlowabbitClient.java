@@ -50,7 +50,7 @@ public final class FlowabbitClient {
      */
     private static final String API_PREFIX = "/api/v1";
 
-    public static final String SDK_VERSION = "1.0.0";
+    public static final String SDK_VERSION = "1.1.0";
 
     /** A download may answer with a redirect to a short-lived signed storage link. */
     private static final int MAX_REDIRECTS = 5;
