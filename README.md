@@ -17,20 +17,20 @@ Maven:
 <dependency>
     <groupId>com.flowabbit</groupId>
     <artifactId>flowabbit-java</artifactId>
-    <version>1.1.0</version>
+    <version>1.2.0</version>
 </dependency>
 ```
 
 Gradle (Kotlin DSL):
 
 ```kotlin
-implementation("com.flowabbit:flowabbit-java:1.1.0")
+implementation("com.flowabbit:flowabbit-java:1.2.0")
 ```
 
 Gradle (Groovy DSL):
 
 ```groovy
-implementation 'com.flowabbit:flowabbit-java:1.1.0'
+implementation 'com.flowabbit:flowabbit-java:1.2.0'
 ```
 
 ## Quickstart
@@ -162,6 +162,7 @@ Automatic retries (network error, 429, 5xx) follow the last column; the OAuth to
 | --- | --- | --- | --- |
 | `get_me` | `GET /me` | `client.me()` | yes |
 | `list_origins` | `GET /tms/origins` | `client.tms().origins().list()` | yes |
+| `list_payment_methods` | `GET /bms/payment-methods` | `client.bms().paymentMethods().list()` | yes |
 | `list_rates` | `POST /tms/rates` | `client.tms().rates().list(body)` | yes (a quote charges nothing) |
 | `create_shipments` | `POST /tms/shipments` | `client.tms().shipments().create(body)` | only when every entry has a `reference_no` |
 | `modify_shipment` | `POST /tms/shipments/modify` | `client.tms().shipments().modify(body)` | never |

@@ -35,7 +35,7 @@ import java.util.Objects;
  *
  * <p>Every Open API operation has a method: {@link #me()} plus the
  * {@link #tms()} resources (origins, rates, shipments, trackers, manifests,
- * handovers), the {@link #bms()} resources (accounts) and the {@link #doc()}
+ * handovers), the {@link #bms()} resources (accounts, payment methods) and the {@link #doc()}
  * resources (documents). The OAuth token
  * operation is handled by {@link TokenManager}.
  * {@code RequestSigner} is deliberately not surfaced (no public
@@ -50,7 +50,7 @@ public final class FlowabbitClient {
      */
     private static final String API_PREFIX = "/api/v1";
 
-    public static final String SDK_VERSION = "1.1.0";
+    public static final String SDK_VERSION = "1.2.0";
 
     /** A download may answer with a redirect to a short-lived signed storage link. */
     private static final int MAX_REDIRECTS = 5;

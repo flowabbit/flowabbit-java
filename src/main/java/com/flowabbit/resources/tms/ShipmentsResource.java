@@ -22,6 +22,16 @@ public final class ShipmentsResource {
      * (your own order number). The customer is taken from the OAuth token; do
      * not send {@code customer_id}.
      *
+     * <p>The optional {@code body.payment} chooses how the shipments are paid:
+     * {@code {"method": "wallet"}} (the default when omitted) or
+     * {@code {"method": "saved_payment_method", "saved_payment_method_id": id}},
+     * with an {@code id} from {@code client.bms().paymentMethods().list()}. A
+     * saved payment method pays every accepted entry in one charge, so the
+     * entries must share one currency. A declined payment
+     * ({@code PAYMENT_DECLINED}) or one that needs the cardholder
+     * ({@code PAYMENT_AUTHENTICATION_REQUIRED}) creates no shipment and is
+     * never retried.
+     *
      * <p>Retries on network errors / 429 / 5xx happen only when every entry
      * has a non-blank {@code reference_no}. A replayed entry that the server
      * already created comes back as {@code SHIPMENT_REFERENCE_EXISTS} with the
@@ -84,9 +94,10 @@ public final class ShipmentsResource {
      * {@code body.groups} lists the package numbers (from 1) of each new
      * shipment, in order; the optional {@code body.reference_nos} gives each
      * new shipment its {@code reference_no} (default
-     * {@code <original reference_no>-<group number>}) and the optional
+     * {@code <original reference_no>-<group number>}), the optional
      * {@code body.item_packages} assigns a package to declared items that have
-     * none. Each new shipment is quoted and charged; an original shipment that
+     * none and the optional {@code body.payment} chooses how the new shipments
+     * are paid, as in {@link #create(Map)}. Each new shipment is quoted and charged; an original shipment that
      * is still active goes into cancellation and is refunded when the
      * cancellation completes. The response lists the new shipment IDs in
      * group order.

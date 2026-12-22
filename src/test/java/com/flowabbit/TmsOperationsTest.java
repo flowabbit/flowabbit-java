@@ -48,6 +48,11 @@ class TmsOperationsTest {
         Map<String, Object> remove = mapOf("shipment_ids", Collections.singletonList("shp_1"), "reason", "not_handed");
         Map<String, Object> split = mapOf("groups", Arrays.asList(Collections.singletonList(1), Arrays.asList(2, 3)),
                 "reference_nos", Arrays.asList("R1-A", "R1-B"));
+        Map<String, Object> savedPayment = mapOf("method", "saved_payment_method", "saved_payment_method_id", "spm_1");
+        Map<String, Object> createPaid = mapOf("shipments", Collections.singletonList(mapOf("reference_no", "R1")),
+                "payment", savedPayment);
+        Map<String, Object> splitPaid = mapOf("groups", Arrays.asList(Collections.singletonList(1), Collections.singletonList(2)),
+                "payment", savedPayment);
         Map<String, Object> rates = mapOf("requests", Collections.singletonList(mapOf("x", 1)));
         Map<String, Object> query = mapOf("reference_nos", Collections.singletonList("R1"));
         Map<String, Object> trackers = mapOf("tracking_nos", Collections.singletonList("T1"));
@@ -61,11 +66,14 @@ class TmsOperationsTest {
                 op("list_origins", c -> c.tms().origins().list(), "GET", "/tms/origins", null, true),
                 op("list_accounts", c -> c.bms().accounts().list(), "GET", "/bms/accounts", null, true),
                 op("list_accounts_by_currency", c -> c.bms().accounts().list("USD"), "GET", "/bms/accounts?currency=USD", null, true),
+                op("list_payment_methods", c -> c.bms().paymentMethods().list(), "GET", "/bms/payment-methods", null, true),
                 op("list_rates", c -> c.tms().rates().list(rates), "POST", "/tms/rates", rates, true),
                 op("query_shipments", c -> c.tms().shipments().query(query), "POST", "/tms/shipments/query", query, true),
                 op("get_shipment", c -> c.tms().shipments().get("shp_1"), "GET", "/tms/shipments/shp_1", null, true),
                 op("cancel_shipment", c -> c.tms().shipments().cancel("shp_1"), "POST", "/tms/shipments/shp_1/cancel", null, true),
                 op("split_shipment", c -> c.tms().shipments().split("shp_1", split), "POST", "/tms/shipments/shp_1/split", split, false),
+                op("split_shipment_with_payment", c -> c.tms().shipments().split("shp_1", splitPaid), "POST", "/tms/shipments/shp_1/split", splitPaid, false),
+                op("create_shipments_with_payment", c -> c.tms().shipments().create(createPaid), "POST", "/tms/shipments", createPaid, true),
                 op("query_trackers", c -> c.tms().trackers().query(trackers), "POST", "/tms/trackers/query", trackers, true),
                 op("request_manifest", c -> c.tms().manifests().request(ids), "POST", "/tms/shipments/manifest", ids, true),
                 op("list_manifests", c -> c.tms().manifests().list(), "GET", "/tms/manifests", null, true),
